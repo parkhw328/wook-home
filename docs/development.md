@@ -2,6 +2,8 @@
 
 ## 구조
 
+[실행 경계와 데이터 흐름](architecture.md)에서 호스트 관찰, 서버 상태, 프로젝트 층 표시가 만나는 지점과 변경 시 확인할 테스트를 설명한다.
+
 - `server/`: Node.js HTTP API, 업무 상태 전환, SQLite 저장.
 - `public/`: HTML/CSS/JS 사무실 GUI. `rooms.mjs`는 층·문·복도·엘리베이터 경로, `office-models.mjs`는 자체 제작 입체 건물·가구·캐릭터, `office-3d.mjs`는 카메라·동선·활동 애니메이션, `workspace.mjs`는 공간별 업무 패널, `conversation.mjs`는 터미널과 세션 전환이다.
 - `public/vendor/three/`: 버전을 고정한 Three.js ES 모듈과 MIT 라이선스. 앱 실행 중 CDN 요청 없이 제공한다.
