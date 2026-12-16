@@ -63,6 +63,15 @@ def check(page, label):
     audit(page)
     publish(['a', 'b'], 4)
     expect(page.locator('#room-navigation button')).to_have_count(9)
+    page.locator('#room-navigation [data-floor="0"]').click()
+    expect(page.locator('.room-hotspot:visible')).to_have_count(8)
+    assert page.evaluate("""() => {
+      const bounds = selector => [...document.querySelectorAll(selector)].map(e => e.getBoundingClientRect());
+      const labels = bounds('.floor-label');
+      const doors = bounds('.room-hotspot');
+      const separate = (a,b) => a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom;
+      return doors.every((door,i) => [...labels, ...doors.slice(i+1)].every(other => separate(door,other)));
+    }"""), (label, 'overlapping labels in building view')
     page.locator('#room-navigation [data-room="office-b"]').click()
     expect(page.locator('#room-heading')).to_have_text('사무실')
     expect(page.locator('#room-content')).to_contain_text('연결 직원 b')

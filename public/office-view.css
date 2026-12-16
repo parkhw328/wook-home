@@ -53,6 +53,13 @@
 /* The three ground-floor doors project close together along the back wall. */
 .office-scene:not([data-rendering="unavailable"]) .room-hotspot[data-room="warehouse"] { transform: translate(-85%, -50%); }
 .office-scene:not([data-rendering="unavailable"]) .room-hotspot[data-room="pantry"] { transform: translate(-22%, -50%); }
+/* In the building view the floor and selected door already mark the location.
+   Keep the room name and occupancy clear of the adjacent floor. */
+#office-workspace .office-scene[data-floor="0"][data-rendering="ready"] .room-hotspot { gap: .25rem; padding-inline: .25rem; }
+.office-scene[data-floor="0"][data-rendering="ready"] .room-hotspot > span:first-child,
+.office-scene[data-floor="0"] .commander-marker { display: none; }
+.office-scene[data-floor="0"] .floor-label { transform: translate(-100%, -50%); }
+.office-scene[data-floor="0"] .room-hotspot:is([data-room="warehouse"], [data-room="lounge"], [data-room="pantry"]) { margin-top: 1.25rem; }
 #office-workspace .office-person.is-active { background: var(--success-bg); border-color: var(--success-border); }
 #office-workspace .office-person:is([data-activity="presenting"], [data-activity="question"], [data-activity="approval"]) { background: var(--purple-bg); border-color: var(--purple-border); }
 #office-workspace .office-person[data-activity="collaborating"] { background: var(--success-bg); border-color: var(--success-border); }
