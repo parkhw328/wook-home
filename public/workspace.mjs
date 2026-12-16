@@ -222,8 +222,8 @@ export class OfficeWorkspace {
   renderRoom() {
     if (!this.state) return;
     const room = roomById(this.room);
-    if (!this.moving) this.find('#room-location').textContent = isHall(this.room) ? `현재 위치 · ${room.name} — 방을 선택해 입장하세요` : `현재 위치 · ${room.floor}층 ${room.name} — 입장 완료`;
-    this.find('#room-number').textContent = room.number ? `${room.floor}F / ROOM ${room.number}` : `${room.floor}F / CORRIDOR`;
+    if (!this.moving) this.find('#room-location').textContent = isHall(this.room) ? `현재 위치 ${room.name} / 방을 선택하세요` : `현재 위치 ${room.floor}층 ${room.name}`;
+    this.find('#room-number').textContent = room.number ? `${room.floor}층 ${room.number}호` : `${room.floor}층`;
     this.find('#room-heading').textContent = room.name;
     this.find('#room-description').textContent = room.description;
     this.find('#leave-room').disabled = isHall(this.room) && !this.moving;
@@ -252,7 +252,7 @@ export class OfficeWorkspace {
     }
     let content = '';
     if (isHall(this.room)) {
-      content = '<div class="room-welcome"><span aria-hidden="true">↳</span><strong>같은 건물에서, 함께하는 일.</strong><p>층을 둘러보고 동료의 방을 선택하세요. Commander가 엘리베이터와 복도를 따라 찾아갑니다.</p><p class="room-key-hint">Tab · 방 선택<br>Enter · 입장 / Esc · 퇴실</p></div>';
+      content = '<div class="room-welcome"><span aria-hidden="true">↳</span><strong>입장할 방을 선택하세요</strong><p>Commander가 엘리베이터와 복도를 따라 이동합니다.</p><p class="room-key-hint">Tab · 방 선택<br>Enter · 입장 / Esc · 퇴실</p></div>';
     } else if (kind === 'office') {
       content = `<div class="room-section-label">등록 직원 <span>${officeAgents.length}</span></div>` + (officeAgents.map((agent) => `<button class="room-entry" type="button" data-agent="${esc(agent.id)}"><span class="entry-symbol">${esc(Array.from(agent.name)[0])}</span><span><strong>${esc(agent.name)}</strong>${staffIdentity(agent, true)}<small>${esc(agent.role)} · ${statusLabel(agent.status)}</small><small>${esc(projectSummary(agent, this.state.localSessions))}</small></span><span aria-hidden="true">↗</span></button>`).join('') || '<p class="room-empty">연결된 직원이 없습니다. 직원 · 연결 관리에서 등록하세요.</p>');
       content += '<button type="button" class="button button-primary room-assign" data-room-assign>업무 지시</button>';
@@ -261,8 +261,8 @@ export class OfficeWorkspace {
       content = idle.length ? idle.map((agent) => `<button type="button" class="room-entry" data-agent="${esc(agent.id)}"><span class="entry-symbol">${esc(Array.from(agent.name)[0])}</span><span><strong>${esc(agent.name)}</strong>${staffIdentity(agent, true)}<small>새 업무 대기</small><small>${esc(projectSummary(agent, this.state.localSessions))}</small></span></button>`).join('') : '<p class="room-empty">지금은 업무를 기다리는 직원이 없습니다.<br>소파에서 잠시 쉬어 가세요.</p>';
     } else if (this.room === 'warehouse') {
       const stored = actors.filter((actor) => occupantRoom(actor) === 'warehouse');
-      content = (ROOMS.some((room) => room.kind === 'office') ? '' : '<p class="field-help">현재 확인된 활성 프로젝트가 없어 업무층을 표시하지 않습니다. 직원의 연결이 확인되면 해당 프로젝트 층이 나타납니다. 지난 업무는 다과실의 작업 히스토리에서 확인하세요.</p>')
-        + '<p class="field-help">세션 생존·연결 확인이 필요한 직원과 직접 보관한 업무를 구분합니다. 살아 있는 직원은 턴 종료 후에도 사무실에 남습니다. 보관 메모는 이 PC에 저장되며 대화 원문은 자료 검색에서 별도로 확인하세요.</p>'
+      content = (ROOMS.some((room) => room.kind === 'office') ? '' : '<p class="field-help">현재 확인된 활성 프로젝트가 없어 업무층을 표시하지 않습니다. 직원이 연결되면 해당 층이 나타납니다. 지난 업무는 다과실에서 확인하세요.</p>')
+        + '<p class="field-help">연결 확인이 필요한 직원과 직접 보관한 업무를 구분합니다. 세션이 살아 있으면 턴이 끝나도 직원은 사무실에 남습니다. 메모는 이 PC에 저장됩니다. 대화는 자료 검색에서 확인하세요.</p>'
         + (stored.map((actor) => `<div class="room-news"><strong>${esc(actor.name)}</strong>${staffIdentity(actor)}<p>${actor.workArchive?.stored ? '대기실 보관 중' : ['idle'].includes(actor.sessionStatus || actor.status) ? '세션 생존 확인 필요 · 아직 보관하지 않음' : '활동·연결 확인 필요 · 아직 보관하지 않음'}</p><p>${esc(actor.workArchive?.note || '다음 행동 메모 없음')}</p><div class="detail-actions">${actor.source === 'agent' ? `<button type="button" class="button" data-stat-agent="${esc(actor.id)}">업무 · 연결 관리</button><button type="button" class="button" data-archive-agent="${esc(actor.id)}">보관 · 복귀 · 메모</button>` : `<button type="button" class="button" data-workspace-session="${esc(actor.id)}">대화 보기</button><button type="button" class="button" data-archive-session="${esc(actor.id)}">업무 보관</button>`}</div></div>`).join('') || '<p class="room-empty">보관하거나 연결을 확인할 업무가 없습니다.</p>')
         + '<div class="detail-actions"><button type="button" class="button" data-workbench-connections>보관할 업무 선택</button><button type="button" class="button" data-released-agents>직원 등록 해제 기록</button><a class="button" href="#search">이전 대화 검색</a><a class="button" href="#connection-settings" data-open-connection-settings>연결 설정</a></div>';
     } else if (this.room === 'pantry') {

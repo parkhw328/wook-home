@@ -36,6 +36,7 @@ def audit(page, label):
 def login(page):
     page.goto(BASE)
     expect(page.locator('#login-form')).to_be_visible()
+    expect(page.locator('body')).not_to_contain_text('초기 비밀번호')
     page.locator('#password').fill(PASSWORD)
     page.locator('#login-form button').click()
     page.wait_for_url(BASE + '/')
@@ -55,6 +56,32 @@ def open_password(page):
     page.locator('#password-button').click()
     expect(page.locator('#account-menu-panel')).to_be_hidden()
     expect(page.locator('#password-dialog')).to_be_visible()
+
+
+def check_office_layout(page, label):
+    page.evaluate('() => document.fonts.ready')
+    expect(page.locator('#office-fullscreen svg')).to_be_visible()
+    problems = page.evaluate('''() => {
+      const box = selector => document.querySelector(selector).getBoundingClientRect();
+      const nav = box('.main-nav'), theme = box('#theme-choice'), programs = box('#program-heading');
+      const floor = box('.floor-panel'), directory = box('.office-directory');
+      const issues = [];
+      if (nav.bottom > theme.top + 1 || nav.top < box('.workspace-identity').bottom - 1)
+        issues.push('navigation overlaps account or theme');
+      if (theme.bottom > programs.top && theme.left < programs.right)
+        issues.push('theme overlaps program links');
+      if (matchMedia('(min-width: 1251px)').matches) {
+        if (floor.right > directory.left || Math.abs(floor.bottom - directory.bottom) > 1)
+          issues.push('map and directory columns');
+      } else if (floor.bottom > directory.top) issues.push('stacked directory');
+      for (const button of document.querySelectorAll('.scene-header button')) {
+        const rect = button.getBoundingClientRect();
+        if (rect.left < floor.left || rect.right > floor.right)
+          issues.push(button.getAttribute('aria-label') || button.id);
+      }
+      return issues;
+    }''')
+    assert not problems, (label, problems)
 
 
 def check_sidebar(page, label):
@@ -124,6 +151,7 @@ def check(page, label):
     audit(page, label + '-login')
     capture(page, label, 'login')
     login(page)
+    check_office_layout(page, label)
     audit(page, label + '-office')
     capture(page, label, 'office')
     assert page.locator('#motion-toggle').evaluate("e=>!!e.closest('.scene-header')")

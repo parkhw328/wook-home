@@ -5,7 +5,7 @@ import { DialogLayer } from './dialog-layer.mjs';
 export class WorkHistory {
   constructor(root, onTask) {
     this.root = root; this.onTask = onTask; this.offset = 0; this.revision = 0;
-    root.innerHTML = `<div class="history-heading"><div><p class="eyebrow">WORK HISTORY</p><h3>지난 작업 이어보기</h3></div><button class="button button-small" data-history-refresh type="button">새로고침</button></div>
+    root.innerHTML = `<div class="history-heading"><div><h3>지난 작업 이어보기</h3></div><button class="button button-small" data-history-refresh type="button">새로고침</button></div>
       <form class="history-filters"><label>기록 검색<input name="query" type="search" maxlength="200" placeholder="업무·대화 제목, 프로젝트"></label><label>기록 종류<select name="kind"><option value="">전체 기록</option><option value="task">업무</option><option value="cli">보관 CLI 대화</option><option value="event">사무실 활동</option></select></label><label>프로젝트<select name="projectId"><option value="">모든 프로젝트</option></select></label><button class="button button-primary" type="submit">조회</button></form>
       <p class="field-help" data-history-coverage></p><p data-history-status role="status"></p><div class="history-list"></div><div class="history-pages"></div>
       <p class="field-help">공개 대화를 보관한 시점까지 조회합니다. 기록이 있다는 사실은 실행 종료나 업무 완료를 의미하지 않습니다. 사무실 활동은 최근 200건을 보존합니다.</p><a class="inline-link" href="#connection-settings" data-open-connection-settings>CLI 대화 보관 설정 →</a>`;

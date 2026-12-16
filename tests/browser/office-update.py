@@ -48,6 +48,11 @@ def check(page, label, navigate=True):
     expect(page.locator('#floor-view-title')).to_contain_text('2개 층')
     page.locator('#room-navigation [data-room="warehouse"]').click()
     expect(page.locator('#room-heading')).to_have_text('대기실')
+    if page.evaluate("matchMedia('(max-width: 1250px)').matches"):
+        assert page.locator('#room-content').evaluate("""e => {
+          const stats = document.querySelector('#stat-grid').getBoundingClientRect();
+          return e.scrollHeight <= e.clientHeight + 1 && e.getBoundingClientRect().bottom <= stats.top + 1;
+        }"""), (label, 'waiting room overlaps the office totals')
     page.locator('#room-content [data-archive-agent]').first.click()
     expect(page.locator('#archive-project')).to_have_value('분석 도구')
     page.locator('#archive-note').fill('수정한 다음 행동')

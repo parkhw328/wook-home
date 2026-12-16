@@ -15,7 +15,7 @@
     const theme = preference === 'system' ? (system.matches ? 'dark' : 'light') : preference;
     root.dataset.theme = theme;
     root.dataset.themePreference = preference;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#0a1120' : '#f7f4f2');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#0a1120' : '#f4f6f8');
     document.querySelectorAll('[data-theme-choice]').forEach((select) => { select.value = preference; });
     window.dispatchEvent(new CustomEvent('office-theme-change', { detail: { theme } }));
   }

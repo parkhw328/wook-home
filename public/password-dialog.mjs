@@ -5,7 +5,7 @@ export function initializePasswordDialog(document, { request, notify = () => {},
   const dialog = document.createElement('dialog');
   dialog.id = 'password-dialog';
   dialog.setAttribute('aria-labelledby', 'password-dialog-title');
-  dialog.innerHTML = `<header class="dialog-layer-header"><div><p class="eyebrow">ADMIN</p><h2 id="password-dialog-title">비밀번호 변경</h2></div><button type="button" class="button button-small" data-layer-close>닫기</button></header>
+  dialog.innerHTML = `<header class="dialog-layer-header"><div><h2 id="password-dialog-title">비밀번호 변경</h2></div><button type="button" class="button button-small" data-layer-close>닫기</button></header>
     <div class="dialog-layer-body"><form id="account-password-form" class="form-stack">
       <p class="field-help" id="password-policy">기존과 다른 8~256자로 입력하세요. 변경하면 다른 로그인 세션은 종료됩니다.</p>
       <label class="form-field">현재 비밀번호<input name="currentPassword" type="password" autocomplete="current-password" maxlength="256" required></label>

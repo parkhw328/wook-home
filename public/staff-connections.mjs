@@ -73,7 +73,7 @@ function initialize() {
 
   const find = (selector) => dialog.querySelector(selector);
   function frame(content) {
-    dialog.innerHTML = `<div class="modal-header dialog-layer-header"><div><p class="eyebrow">CLI · WEB</p><h2 id="staff-connection-title" tabindex="-1">직원 연결</h2></div><button type="button" class="button" data-staff-close data-layer-close aria-label="직원 연결 창 닫기">닫기 ×</button></div><div class="dialog-layer-body">${content}</div>`;
+    dialog.innerHTML = `<div class="modal-header dialog-layer-header"><div><h2 id="staff-connection-title" tabindex="-1">직원 연결</h2></div><button type="button" class="button" data-staff-close data-layer-close aria-label="직원 연결 창 닫기">닫기 ×</button></div><div class="dialog-layer-body">${content}</div>`;
     layer.open();
   }
   function error(message) {

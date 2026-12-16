@@ -50,6 +50,16 @@ def check(page, label):
     expect(page.locator('[data-floor-label]')).to_have_count(2)
     expect(page.locator('#room-navigation button')).to_have_count(5)
     expect(page.locator('#room-content')).to_contain_text('현재 확인된 활성 프로젝트가 없어')
+    page.evaluate('() => document.fonts.ready')
+    # Measure the doors after the first WebGL frame positions their HTML labels.
+    page.wait_for_function("""() => {
+      const door = name => document.querySelector('.room-hotspot[data-room="' + name + '"]');
+      return ['warehouse','lounge','pantry'].every(name => door(name)?.style.left && !door(name).hidden);
+    }""")
+    assert page.evaluate("""() => {
+      const box = name => document.querySelector('.room-hotspot[data-room="' + name + '"]').getBoundingClientRect();
+      return box('warehouse').right <= box('lounge').left && box('lounge').right <= box('pantry').left;
+    }"""), (label, 'overlapping ground-floor doors')
     audit(page)
     publish(['a', 'b'], 4)
     expect(page.locator('#room-navigation button')).to_have_count(9)

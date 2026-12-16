@@ -41,7 +41,14 @@ const ICONS = {
   alert: '<path d="m12 3 10 18H2L12 3Z"/><path d="M12 9v4m0 3v1"/>',
   close: '<path d="m6 6 12 12M6 18 18 6"/>',
   download: '<path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/>',
-  spark: '<path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5L12 3Z"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/>',
+  search: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>',
+  settings: '<path d="M3 7h3m6 0h9M3 17h9m6 0h3"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/>',
+  minus: '<path d="M5 12h14"/>',
+  route: '<circle cx="5" cy="6" r="2"/><circle cx="19" cy="18" r="2"/><path d="M7 6h10a3 3 0 0 1 0 6H7a3 3 0 0 0 0 6h10"/>',
+  down: '<path d="M12 4v16m-6-6 6 6 6-6"/>',
+  fullscreen: '<path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/>',
+  exit: '<path d="M10 4h9v16h-9M4 12h11m-6-5-5 5 5 5"/>',
 };
 
 function icon(name) {
@@ -107,7 +114,7 @@ function setConnection(value) {
   connected = value;
   const pill = $('#connection-status');
   pill.className = `connection-pill ${value ? 'connected' : 'disconnected'}`;
-  pill.innerHTML = `<i aria-hidden="true"></i>${value ? '로컬 서버 연결됨' : '서버 연결 끊김'}`;
+  pill.innerHTML = `${icon(value ? 'check' : 'alert')}${value ? '로컬 서버 연결됨' : '서버 연결 끊김'}`;
   $('#connection-error').hidden = value;
   if (!value && !loaded) {
     $('#connection-error p').textContent = '서버가 실행 중인지 확인하세요. 연결되면 사무실을 불러옵니다.';
@@ -157,7 +164,6 @@ function renderStats() {
   $('#team-count').textContent = counts.agents;
   $('#nav-task-count').textContent = counts.unfinished;
   $('#paused-notice').hidden = !state.office.paused;
-  $('#office-meta').textContent = state.office.paused ? '업무 일시 중지' : '로컬 사무실';
   $('#app-version').textContent = state.office.version ? `v${state.office.version}` : '개발 중';
   const release = /^\d+\.\d+\.\d+$/.test(state.office.version) ? `v${state.office.version}` : 'main';
   $('#version-link').href = `https://github.com/parkhw328/wook-home/blob/${release}/CHANGELOG.md`;
@@ -165,7 +171,8 @@ function renderStats() {
   const name = officeName(state.office);
   $$('[data-office-name]').forEach((node) => { node.textContent = name; node.title = name; });
   $('#brand-link').setAttribute('aria-label', `${name} 사무실`);
-  document.title = `${name} · ${VIEW_COPY[currentView][0]}`;
+  $('#hire-button').classList.toggle('button-primary', state.agents.length === 0);
+  document.title = `${name} · ${$('#page-title').textContent}`;
   $('meta[name="description"]').content = `${name} · AI 직원과 로컬 CLI의 작업 상태를 확인하는 사무실`;
 }
 
@@ -185,7 +192,7 @@ function renderCharacters() {
   const signature = JSON.stringify([displayed.map(({ id, source, status, name, sessionStatus, sessionLifecycle, sceneActivity, workArchive, connection, observedProjectId, assignedProjectId }) => ({ observedProjectId, assignedProjectId, id, source, status, name, sessionStatus, sessionLifecycle, sceneActivity, workArchive, sessionId: connection?.sessionId, entryId: connection?.entryId })), connected, state.office.paused, workspace.projectSignature]);
   $('#office-scene').classList.toggle('motion-disabled', !motionEnabled);
   $('#scene-empty').hidden = occupants.length > 0;
-  $('#office-meta').textContent = `${state.localSessions?.sessions?.length || 0} CLI · ${state.agents.length} 직원${occupants.length > displayed.length ? ` · 화면 ${displayed.length}명 표시` : ''}`;
+  $('#office-meta').textContent = `직원 ${state.agents.length}명 / CLI ${state.localSessions?.sessions?.length || 0}개${occupants.length > displayed.length ? ` (화면에 ${displayed.length}명 표시)` : ''}`;
   if (signature === sceneSignature) return;
   sceneSignature = signature;
   const previous = document.activeElement?.closest('#desk-grid') ? document.activeElement : null;
@@ -349,20 +356,19 @@ async function refresh(force = false) {
 }
 
 const VIEW_COPY = {
-  search: ['자료 검색', 'FIND YOUR NEXT STEP', '지난 대화의 자료를, 한곳에서.', 'CLI와 웹 채팅에 남긴 작업 내용과 답변을 찾아 이어가세요.'],
-  office: ['나의 사무실', 'YOUR TEAM. YOUR PLACE.', '문을 열면, 함께하는 일이 시작됩니다.', '복도를 지나 동료를 만나고, 대화를 나누고, 업무를 보고받으세요.'],
-  tasks: ['업무 보드', 'ONE TASK AT A TIME', '작은 일부터, 하나씩.', '질문에 답하고 결과를 확인하며 함께 일을 완성해 보세요.'],
-  handoff: ['작업 인계', 'PICK UP WHERE YOU LEFT OFF', '오늘의 일을, 다음으로.', '잠시 멈추더라도 일의 흐름은 이어질 수 있도록.'],
+  search: ['자료 검색', '보관한 CLI와 웹 대화에서 작업 내용과 답변을 검색합니다.'],
+  office: ['나의 사무실', ''],
+  tasks: ['업무 보드', '직원의 질문에 답하고 업무 결과를 검토하세요.'],
+  handoff: ['작업 인계', '다른 PC에서 참고할 업무 기록을 준비합니다.'],
 };
 
 function navigate() {
   const view = location.hash.slice(1);
   currentView = Object.hasOwn(VIEW_COPY, view) ? view : 'office';
   document.body.dataset.view = view === 'connection-settings' ? view : currentView;
-  const [label, eyebrow, , description] = view === 'connection-settings'
-    ? ['연결 관리', '', '', '감지한 세션과 연결 상태를 확인하고 사용할 기능을 설정하세요.']
+  const [label, description] = view === 'connection-settings'
+    ? ['연결 설정', '감지한 세션과 연결 상태를 확인하고 사용할 기능을 설정하세요.']
     : VIEW_COPY[currentView];
-  $('#page-eyebrow').textContent = eyebrow;
   $('#page-title').textContent = label;
   $('#page-description').textContent = description;
   document.title = `${officeName(state.office)} · ${label}`;
@@ -375,11 +381,11 @@ function navigate() {
   });
 }
 
-function openModal(title, eyebrow, content, context) {
+function openModal(title, subtitle, content, context) {
   saveFormDraft();
   modalContext = context;
   $('#modal-title').textContent = title;
-  $('#modal-eyebrow').textContent = eyebrow;
+  $('#modal-eyebrow').textContent = subtitle;
   modal.setAttribute('aria-labelledby', 'modal-title');
   body.innerHTML = content;
   modal.classList.toggle('command-dialog', Boolean(body.querySelector('#session-command-form, #new-task-form')));
@@ -510,7 +516,7 @@ function updateProviderFields() {
 
 function openHire() {
   if (!connected) return;
-  openModal('새로운 동료를 맞이하세요', 'GROW YOUR LITTLE TEAM', `<p class="staff-hire-choice"><button type="button" class="button button-secondary" data-open-staff-connection>감지한 CLI·웹으로 등록</button><span class="field-help">아래 양식은 체험 또는 연결 없는 직원 정보 등록입니다.</span></p><form id="hire-form" class="form-stack"><div class="field-row"><div class="form-field"><label for="agent-name">직원 이름</label><input id="agent-name" name="name" placeholder="예: 모아" maxlength="40" required autocomplete="off"></div><div class="form-field"><label for="agent-role">담당 역할</label><input id="agent-role" name="role" placeholder="예: 아이디어 정리" maxlength="120" required autocomplete="off"></div></div><div class="form-field"><label for="agent-provider">AI 공급자</label><select id="agent-provider" name="provider">${providerOptions()}</select><p class="field-help" id="provider-help"></p></div><div class="field-row"><div class="form-field"><label for="agent-model">모델</label><select id="agent-model" name="model"></select></div><div class="form-field"><label for="agent-effort">추론 강도</label><select id="agent-effort" name="reasoningEffort"></select></div></div>${projectField({}, state.agents, state.localSessions, 'hire')}<div class="info-box">${icon('spark')}<span>직원의 이름과 역할은 나중에 바꿀 수 있어요. 연결 가능한 공급자의 실제 지원 옵션만 표시합니다.</span></div>${errorSlot()}<div class="form-actions"><button type="button" class="button" data-close>취소</button><button class="button button-primary" type="submit" data-mutation>직원 채용하기</button></div></form>`, { type: 'hire' });
+  openModal('직원 채용', '', `<p class="staff-hire-choice"><button type="button" class="button button-secondary" data-open-staff-connection>감지한 CLI·웹으로 등록</button><span class="field-help">아래 양식은 체험 또는 연결 없는 직원 정보 등록입니다.</span></p><form id="hire-form" class="form-stack"><div class="field-row"><div class="form-field"><label for="agent-name">직원 이름</label><input id="agent-name" name="name" placeholder="예: 모아" maxlength="40" required autocomplete="off"></div><div class="form-field"><label for="agent-role">담당 역할</label><input id="agent-role" name="role" placeholder="예: 아이디어 정리" maxlength="120" required autocomplete="off"></div></div><div class="form-field"><label for="agent-provider">AI 공급자</label><select id="agent-provider" name="provider">${providerOptions()}</select><p class="field-help" id="provider-help"></p></div><div class="field-row"><div class="form-field"><label for="agent-model">모델</label><select id="agent-model" name="model"></select></div><div class="form-field"><label for="agent-effort">추론 강도</label><select id="agent-effort" name="reasoningEffort"></select></div></div>${projectField({}, state.agents, state.localSessions, 'hire')}<div class="info-box">${icon('activity')}<span>직원의 이름과 역할은 나중에 바꿀 수 있어요. 연결 가능한 공급자의 실제 지원 옵션만 표시합니다.</span></div>${errorSlot()}<div class="form-actions"><button type="button" class="button" data-close>취소</button><button class="button button-primary" type="submit" data-mutation>직원 채용하기</button></div></form>`, { type: 'hire' });
   if (!formDrafts.has('hire-form:')) updateProviderFields();
   $('#agent-name', body).focus();
 }
@@ -560,7 +566,7 @@ function openAgent(id) {
   const execution = demo ? `<p class="field-help">체험용 직원에게 업무를 맡겨 질문과 승인 흐름을 확인하세요.</p><button type="button" class="button button-primary" data-new-task="${esc(id)}" data-mutation data-blocked="${Boolean(reason)}" ${reason ? 'disabled' : ''}>업무 지시</button>${reason ? `<p class="field-help">${esc(reason)}</p>` : ''}`
     : `<section class="command-section"><h3>모델 설정과 작업 지시</h3><p class="field-help">${agent.provider === 'openai' ? '지시를 받을 Codex 대화를 연결하면 추론 모델·강도 선택과 작업 지시를 여기서 사용할 수 있습니다. 프로세스나 웹 탭 감지만으로는 지시할 대화를 정할 수 없습니다.' : '현재 이 연결은 관찰 전용입니다. 모델·추론 강도 선택과 지시 전송은 원래 CLI 또는 웹 서비스에서 진행해 주세요. 사무실의 직접 지시는 Codex 대화 연결에서 지원합니다.'}</p>${agent.provider === 'openai' ? `<button type="button" class="button button-primary" data-connect-command-agent="${esc(id)}">지시할 Codex 대화 연결</button>` : ''}</section>`;
   const details = `<div class="detail-heading">${avatar(agent)}<div><h3>${esc(agent.role)}</h3><p>${esc(provider?.name || agent.provider)}${demo ? ' · 체험용 직원' : ''}</p></div>${badge(agent.status)}</div><dl class="detail-facts"><div><dt>담당 프로젝트</dt><dd>${esc(agent.projectName || '미배정')}</dd></div><div><dt>CLI 작업 프로젝트</dt><dd>${esc(observedProject(agent, state.localSessions) || '확인된 CLI 대화 없음')}${agent.connection?.status === 'disconnected' ? ' · 마지막 관찰' : ''}</dd></div>${!demo ? `<div><dt>저장한 기본 추론 설정</dt><dd>${esc(preferenceSummary(agent))}</dd></div>` : ''}<div><dt>실행 위치</dt><dd>${esc(connectionLocation(agent))}</dd></div><div><dt>연결 상태</dt><dd>${esc(connectionSummary(agent, provider, connected))}</dd></div><div><dt>${demo ? '모델' : '최근 실행 모델'}</dt><dd id="agent-observed-model">${esc(session?.model || agent.model || '최근 실행 기록 없음')}</dd></div><div><dt>최근 추론 강도</dt><dd id="agent-observed-effort">${esc(session?.reasoningEffort ? effortLabel(session.reasoningEffort) : agent.reasoningEffort === 'none' ? '해당 없음' : '최근 실행 기록 없음')}</dd></div></dl>${connectionMarkup(agent, provider, connected)}${!demo ? `<p class="field-help">${agent.workArchive?.stored ? '대기실 보관 중 · 복귀 후 새 지시를 작성하세요.' : '업무를 보관하면 대기실에서 다시 찾을 수 있습니다.'}</p><button type="button" class="button" data-archive-agent="${esc(id)}">보관 · 복귀 · 메모</button>` : ''}<div class="detail-actions"><button type="button" class="button button-caution" data-release-agent="${esc(id)}" data-mutation>직원 등록 해제</button><button type="button" class="button" data-edit-agent="${esc(id)}" data-mutation>별칭 · 직원 설정</button></div>`;
-  openModal(agent.name, 'MEET YOUR TEAMMATE', !demo && sessionId ? commandLayout(sessionId, details) : `${details}${execution}${demo ? `<h3 class="detail-section-title">이 직원의 업무</h3>${tasks.length ? tasks.slice(0, 8).map(taskRow).join('') : emptyState('아직 맡은 업무가 없어요', '업무를 지시하면 진행 내용을 이곳에서 확인할 수 있습니다.')}` : ''}`, { type: 'agent', id, signature: agentSignature(id) });
+  openModal(agent.name, '직원 상세', !demo && sessionId ? commandLayout(sessionId, details) : `${details}${execution}${demo ? `<h3 class="detail-section-title">이 직원의 업무</h3>${tasks.length ? tasks.slice(0, 8).map(taskRow).join('') : emptyState('아직 맡은 업무가 없어요', '업무를 지시하면 진행 내용을 이곳에서 확인할 수 있습니다.')}` : ''}`, { type: 'agent', id, signature: agentSignature(id) });
   renderSessionCommand();
 }
 
@@ -568,7 +574,7 @@ function openSession(id) {
   const session = state.localSessions?.sessions?.find((item) => item.id === id);
   if (!session) return;
   const status = observedSessionStatus(state.localSessions, session, connected);
-  openModal(sessionAlias(state, session), 'LOCAL CLI · SESSION', commandLayout(id, `<div class="info-box">${icon('activity')}<span>연결 설정에서 지시 전송을 켜면 기존 Codex 세션에 지시할 수 있습니다. 세션을 클릭하면 대화기록 모달에서 공개 응답을 확인할 수 있습니다. 승인·중단은 원래 CLI에서 처리하세요.</span></div><button type="button" class="button button-small" data-session="${esc(id)}">대화기록 보기 ↗</button>
+  openModal(sessionAlias(state, session), '로컬 CLI 세션', commandLayout(id, `<div class="info-box">${icon('activity')}<span>연결 설정에서 지시 전송을 켜면 기존 Codex 세션에 지시할 수 있습니다. 세션을 클릭하면 대화기록 모달에서 공개 응답을 확인할 수 있습니다. 승인·중단은 원래 CLI에서 처리하세요.</span></div><button type="button" class="button button-small" data-session="${esc(id)}">대화기록 보기 ↗</button>
     ${identityMarkup(session.id)}<dl class="detail-facts session-facts"><div><dt>관찰된 상태</dt><dd id="observed-status">${sessionStatusLabel(status)}</dd></div><div><dt>마지막 활동</dt><dd id="observed-last-event">${displayTime(session.lastActivityAt)}</dd></div><div><dt>연결 상태</dt><dd id="observed-connection">${state.localSessions.status === 'connected' && connected ? '관찰 연결됨' : '관찰 연결 끊김'}</dd></div><div><dt>작업 공간</dt><dd>${esc(session.workspace || (session.outsideWorkspace ? '프로젝트 확인 필요' : state.localSessions.workspace) || '현재 작업 공간')}</dd></div></dl>
     <p class="field-help">사무실 중지는 외부 CLI를 멈추지 않습니다. <a class="inline-link" href="https://github.com/parkhw328/wook-home/wiki/CLI" target="_blank" rel="noopener noreferrer">상태·연결 도움말 ↗</a></p>
     `), { type: 'session', id });
@@ -660,7 +666,7 @@ function openEditAgent(id) {
   const agent = state.agents.find((item) => item.id === id);
   if (!agent) return;
   const codex = agent.provider === 'openai';
-  openModal('별칭과 직원 설정', 'TEAMMATE SETTINGS', `<form id="edit-agent-form" class="form-stack" data-id="${esc(id)}"><input type="hidden" name="settingsRevision" value="${agent.settingsRevision}">${staffIdentity(agent)}<div class="form-field"><label for="edit-name">직원 별칭</label><input id="edit-name" name="name" value="${esc(agent.name)}" maxlength="40" required></div><div class="form-field"><label for="edit-role">담당 역할</label><input id="edit-role" name="role" value="${esc(agent.role)}" maxlength="120" required></div>${projectField(agent, state.agents, state.localSessions)}<h3>기본 추론 설정</h3>${codex ? `${executionFields('staff')}<p id="staff-selection-warning" class="field-help" role="status"></p>` : `<p class="field-help">${agent.provider === 'demo' ? '체험 직원은 실제 모델 추론을 사용하지 않습니다.' : '이 공급자는 관찰 전용입니다. 모델과 추론 강도는 원래 CLI 또는 웹 서비스에서 설정하세요.'}</p>`}<p class="field-help">담당 프로젝트·이름·역할은 저장 즉시 반영됩니다.</p><p id="staff-settings-conflict" class="form-error" role="status" hidden>다른 화면에서 설정이나 연결이 변경됐습니다. 작성 내용은 유지했습니다. 최신 설정을 다시 불러온 뒤 변경해 주세요.</p>${errorSlot()}<div class="form-actions"><button type="button" class="button" data-reload-staff-settings="${esc(id)}">최신 설정 다시 불러오기</button><button type="button" class="button" data-stat-agent="${esc(id)}">직원 상세로</button><button type="submit" class="button button-primary" data-mutation>변경 사항 저장</button></div></form>`, { type: 'edit-agent', id });
+  openModal('별칭과 직원 설정', '', `<form id="edit-agent-form" class="form-stack" data-id="${esc(id)}"><input type="hidden" name="settingsRevision" value="${agent.settingsRevision}">${staffIdentity(agent)}<div class="form-field"><label for="edit-name">직원 별칭</label><input id="edit-name" name="name" value="${esc(agent.name)}" maxlength="40" required></div><div class="form-field"><label for="edit-role">담당 역할</label><input id="edit-role" name="role" value="${esc(agent.role)}" maxlength="120" required></div>${projectField(agent, state.agents, state.localSessions)}<h3>기본 추론 설정</h3>${codex ? `${executionFields('staff')}<p id="staff-selection-warning" class="field-help" role="status"></p>` : `<p class="field-help">${agent.provider === 'demo' ? '체험 직원은 실제 모델 추론을 사용하지 않습니다.' : '이 공급자는 관찰 전용입니다. 모델과 추론 강도는 원래 CLI 또는 웹 서비스에서 설정하세요.'}</p>`}<p class="field-help">담당 프로젝트·이름·역할은 저장 즉시 반영됩니다.</p><p id="staff-settings-conflict" class="form-error" role="status" hidden>다른 화면에서 설정이나 연결이 변경됐습니다. 작성 내용은 유지했습니다. 최신 설정을 다시 불러온 뒤 변경해 주세요.</p>${errorSlot()}<div class="form-actions"><button type="button" class="button" data-reload-staff-settings="${esc(id)}">최신 설정 다시 불러오기</button><button type="button" class="button" data-stat-agent="${esc(id)}">직원 상세로</button><button type="submit" class="button button-primary" data-mutation>변경 사항 저장</button></div></form>`, { type: 'edit-agent', id });
   renderStaffSettings();
   $('#edit-name', body).focus();
 }
@@ -679,7 +685,7 @@ function openNewTask(agentId) {
   if (!available.length) { toast('업무를 맡길 수 있는 체험용 직원이 필요합니다.', true); return; }
   agentId = available.find((agent) => agent.id === (agentId || lastTaskAgentId))?.id || available[0].id;
   lastTaskAgentId = agentId;
-  openModal('함께할 일을 알려 주세요', 'LET’S MAKE A START', `<form id="new-task-form" class="form-stack" data-id="${esc(agentId)}"><div class="field-row"><div class="form-field"><label for="task-agent">담당 직원</label><select id="task-agent" name="agentId">${available.map((agent) => `<option value="${esc(agent.id)}" ${agent.id === agentId ? 'selected' : ''}>${esc(agent.name)} · ${esc(agent.role)}</option>`).join('')}</select></div><div class="form-field"><label for="task-title">업무 이름</label><input id="task-title" name="title" placeholder="예: 새 프로젝트 아이디어 정리" maxlength="120" required autocomplete="off"></div></div><div class="form-field command-input"><label for="task-description">업무 설명 <span class="muted">선택</span></label><textarea id="task-description" name="description" rows="12" maxlength="4000" placeholder="목표, 필요한 결과물, 참고할 내용을 알려 주세요."></textarea></div><div class="info-box">${icon('spark')}<span>체험용 실행입니다. 실제 AI가 업무를 수행하지 않으며, 고정된 질문 → 답변 → 결과 승인 흐름으로 진행합니다.</span></div>${errorSlot()}<div class="form-actions"><button type="button" class="button" data-close>취소</button><button class="button button-primary" type="submit" data-mutation>업무 시작하기</button></div></form>`, { type: 'new-task' });
+  openModal('업무 지시', '', `<form id="new-task-form" class="form-stack" data-id="${esc(agentId)}"><div class="field-row"><div class="form-field"><label for="task-agent">담당 직원</label><select id="task-agent" name="agentId">${available.map((agent) => `<option value="${esc(agent.id)}" ${agent.id === agentId ? 'selected' : ''}>${esc(agent.name)} · ${esc(agent.role)}</option>`).join('')}</select></div><div class="form-field"><label for="task-title">업무 이름</label><input id="task-title" name="title" placeholder="예: 새 프로젝트 아이디어 정리" maxlength="120" required autocomplete="off"></div></div><div class="form-field command-input"><label for="task-description">업무 설명 <span class="muted">선택</span></label><textarea id="task-description" name="description" rows="12" maxlength="4000" placeholder="목표, 필요한 결과물, 참고할 내용을 알려 주세요."></textarea></div><div class="info-box">${icon('activity')}<span>체험용 실행입니다. 실제 AI가 업무를 수행하지 않으며, 고정된 질문 → 답변 → 결과 승인 흐름으로 진행합니다.</span></div>${errorSlot()}<div class="form-actions"><button type="button" class="button" data-close>취소</button><button class="button button-primary" type="submit" data-mutation>업무 시작하기</button></div></form>`, { type: 'new-task' });
   $('#task-title', body).focus();
 }
 
@@ -758,7 +764,7 @@ function syncModal() {
 function requestCancel(id) {
   const task = state.tasks.find((item) => item.id === id);
   if (!task) return;
-  openModal('이 업무를 취소할까요?', 'CANCEL TASK', `<p class="task-description">${esc(task.title)}</p><p class="field-help">업무와 대화 기록은 남으며, 완료 상태로 처리되지 않습니다.</p>${errorSlot()}<div class="form-actions"><button type="button" class="button" data-task="${esc(id)}">계속 진행</button><button type="button" class="button button-danger" data-confirm-cancel="${esc(id)}" data-mutation>업무 취소하기</button></div>`, { type: 'cancel-task', id });
+  openModal('이 업무를 취소할까요?', '', `<p class="task-description">${esc(task.title)}</p><p class="field-help">업무와 대화 기록은 남으며, 완료 상태로 처리되지 않습니다.</p>${errorSlot()}<div class="form-actions"><button type="button" class="button" data-task="${esc(id)}">계속 진행</button><button type="button" class="button button-danger" data-confirm-cancel="${esc(id)}" data-mutation>업무 취소하기</button></div>`, { type: 'cancel-task', id });
 }
 
 async function toggleOffice(resumeOnly = false) {
